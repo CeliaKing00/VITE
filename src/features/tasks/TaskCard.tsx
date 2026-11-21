@@ -1,0 +1,65 @@
+import type { Task, TaskStatus } from '../../api/types';
+import { PriorityBadge } from '../../components/PriorityBadge';
+import { STATUS_OPTIONS, isOverdue } from './taskUtils';
+
+interface TaskCardProps {
+  task: Task;
+  onStatusChange: (id: number, status: TaskStatus) => void;
+  onDelete: (id: number) => void;
+}
+
+export function TaskCard({ task, onStatusChange, onDelete }: TaskCardProps) {
+  function handleStatusChange(value: string) {
+    const option = STATUS_OPTIONS.find((o) => o.value === value);
+    if (option) onStatusChange(task.id, option.value);
+  }
+
+  function handleDelete() {
+    if (window.confirm(`Supprimer la tâche « ${task.title} » ?`)) {
+      onDelete(task.id);
+    }
+  }
+
+  return (
+    <article className="rounded-lg bg-white p-3 shadow">
+      <h3 className="font-semibold">{task.title}</h3>
+      <p className="mt-1 text-sm text-gray-600">{task.description}</p>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <PriorityBadge priority={task.priority} />
+        {task.dueDate !== null && (
+          <span className="text-xs text-gray-500">
+            Échéance : {new Date(task.dueDate).toLocaleDateString('fr-FR')}
+          </span>
+        )}
+        {isOverdue(task) && (
+          <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white">
+            En retard
+          </span>
+        )}
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <select
+          value={task.status}
+          onChange={(e) => handleStatusChange(e.target.value)}
+          className="rounded border px-1 py-0.5 text-sm"
+          aria-label={`Statut de ${task.title}`}
+        >
+          {STATUS_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={handleDelete}
+          className="text-sm text-red-600 hover:underline"
+        >
+          Supprimer
+        </button>
+      </div>
+    </article>
+  );
+}
