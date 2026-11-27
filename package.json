@@ -4,11 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
+  "dev": "vite",
+  "api": "json-server --watch db.json --port 3001",
+  "api:auth": "json-server-auth db.json --watch --port 3001 -r routes.json",
+  "dev:all": "concurrently \"npm:dev\" \"npm:api\"",
+  "build": "tsc -b && vite build",
+  "test": "vitest",
+  "test:run": "vitest run"
+},
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "react": "^19.3.1",

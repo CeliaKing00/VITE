@@ -1,14 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import type { Priority } from '../../api/types';
+import type { NewTask, Priority } from '../../api/types';
 import { PRIORITIES, todayISO } from './taskUtils';
-
-export interface NewTask {
-  title: string;
-  description: string;
-  priority: Priority;
-  dueDate: string | null;
-}
 
 interface TaskFormProps {
   onAddTask: (task: NewTask) => void;
@@ -34,7 +27,7 @@ function validate(values: FormValues): FormErrors {
   const errors: FormErrors = {};
   if (values.title.trim().length < 3) {
     errors.title = 'Le titre doit contenir au moins 3 caractères';
-  }
+}
   if (values.dueDate !== '' && values.dueDate < todayISO()) {
     errors.dueDate = "L'échéance ne peut pas être dans le passé";
   }
@@ -44,6 +37,11 @@ function validate(values: FormValues): FormErrors {
 export function TaskForm({ onAddTask }: TaskFormProps) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
+  const titleRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
 
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -70,6 +68,7 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
       dueDate: values.dueDate === '' ? null : values.dueDate,
     });
     setValues(INITIAL_VALUES);
+    titleRef.current?.focus();
   }
 
   return (
@@ -78,12 +77,13 @@ export function TaskForm({ onAddTask }: TaskFormProps) {
       className="m-4 grid gap-3 rounded-lg bg-white p-4 shadow md:grid-cols-2"
     >
       <div>
-        <label htmlFor="title" className="block text-sm font-medium">
+        <label htmlFor="titleRef" className="block text-sm font-medium">
           Titre
         </label>
         <input
           id="title"
           name="title"
+          ref={titleRef}
           value={values.title}
           onChange={handleChange}
           className="w-full rounded border px-2 py-1"
