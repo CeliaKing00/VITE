@@ -1,40 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { toError } from '../api/errors';
 import { createTask, deleteTask, getTasks, updateTaskStatus } from '../api/tasksApi';
 import type { NewTask, Task, TaskStatus } from '../api/types';
-
-function toError(err: unknown): Error {
-  return err instanceof Error ? err : new Error('Erreur inconnue');
-}
+import { useResource } from './useResource';
 
 export function useTasks(projectId: number) {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+  const {
+    data,
+    loading,
+    error,
+    reload,
+  } = useResource(getTasks, projectId);
+  const tasks: Task[] = data ?? [];
   const [actionError, setActionError] = useState<Error | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setError(null);
-
-    getTasks(projectId, controller.signal)
-      .then(setTasks)
-      .catch((err: unknown) => {
-        console.log(err)
-        // Requête annulée volontairement : ce n'est pas une erreur
-        if (err instanceof DOMException && err.name === 'AbortError') return;
-        setError(toError(err));
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-
-    // Nettoyage 
-    return () => controller.abort();
-  }, [projectId, reloadKey]);
-
-  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
   const run = useCallback(
     async (action: () => Promise<unknown>) => {
@@ -42,8 +20,8 @@ export function useTasks(projectId: number) {
       try {
         await action();
         reload();
-      } catch (err) {
-        setActionError(toError(err));
+      } catch (reason) {
+        setActionError(toError(reason));
       }
     },
     [reload],

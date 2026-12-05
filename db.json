@@ -168,7 +168,7 @@
       "priority": "HIGH",
       "dueDate": "2026-11-28",
       "projectId": 1,
-      "status": "TODO",
+      "status": "DONE",
       "assigneeId": null,
       "createdAt": "2026-11-27T11:27:27.589Z",
       "id": 10

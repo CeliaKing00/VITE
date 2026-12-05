@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useTasks } from '../../hooks/useTasks';
@@ -16,19 +16,32 @@ export function Board({ projectId }: BoardProps) {
   const { tasks, loading, error, actionError, reload, addTask, changeStatus, removeTask } =
     useTasks(projectId);
 
-  const [query, setQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get('q') ?? '';
+  const requestedStatus = searchParams.get('status');
+  const selectedStatus = STATUS_OPTIONS.find(({ value }) => value === requestedStatus)?.value ?? '';
   const debouncedQuery = useDebounce(query, 300);
 
   // Dérivés : pas d'état supplémentaire
   const normalizedQuery = debouncedQuery.trim().toLowerCase();
-  const visibleTasks = tasks.filter((t) =>
-    t.title.toLowerCase().includes(normalizedQuery),
+  const visibleTasks = tasks.filter((task) =>
+    task.title.toLowerCase().includes(normalizedQuery) &&
+    (selectedStatus === '' || task.status === selectedStatus),
   );
   const todoCount = tasks.filter((t) => t.status === 'TODO').length;
 
   useDocumentTitle(`TaskFlow · ${todoCount} à faire`);
 
   const showColumns = !error && !(loading && tasks.length === 0);
+
+  function updateFilter(name: 'q' | 'status', value: string, replace = false) {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value === '') next.delete(name);
+      else next.set(name, value);
+      return next;
+    }, { replace });
+  }
 
   return (
     <>
@@ -41,18 +54,36 @@ export function Board({ projectId }: BoardProps) {
         </p>
       )}
 
-      <div className="px-4">
-        <label htmlFor="search" className="sr-only">
-          Rechercher une tâche
-        </label>
-        <input
-          id="search"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher par titre…"
-          className="w-full rounded border bg-white px-3 py-2"
-        />
+      <div className="grid gap-3 px-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="search" className="mb-1 block text-sm font-medium text-gray-700">
+            Rechercher par titre
+          </label>
+          <input
+            id="search"
+            type="search"
+            value={query}
+            onChange={(event) => updateFilter('q', event.target.value, true)}
+            placeholder="Rechercher une tâche…"
+            className="w-full rounded border bg-white px-3 py-2"
+          />
+        </div>
+        <div>
+          <label htmlFor="status-filter" className="mb-1 block text-sm font-medium text-gray-700">
+            Filtrer par statut
+          </label>
+          <select
+            id="status-filter"
+            value={selectedStatus}
+            onChange={(event) => updateFilter('status', event.target.value)}
+            className="w-full rounded border bg-white px-3 py-2"
+          >
+            <option value="">Tous les statuts</option>
+            {STATUS_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {loading && <p className="p-4 text-gray-500">Chargement…</p>}
@@ -84,6 +115,7 @@ export function Board({ projectId }: BoardProps) {
                       <li key={task.id}>
                         <TaskCard
                           task={task}
+                          projectId={projectId}
                           onStatusChange={changeStatus}
                           onDelete={removeTask}
                         />

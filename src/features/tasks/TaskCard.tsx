@@ -1,14 +1,18 @@
 import type { Task, TaskStatus } from '../../api/types';
+import { Link, useLocation } from 'react-router';
 import { PriorityBadge } from '../../components/PriorityBadge';
 import { STATUS_OPTIONS, isOverdue } from './taskUtils';
 
 interface TaskCardProps {
   task: Task;
+  projectId: number;
   onStatusChange: (id: number, status: TaskStatus) => void;
   onDelete: (id: number) => void;
 }
 
-export function TaskCard({ task, onStatusChange, onDelete }: TaskCardProps) {
+export function TaskCard({ task, projectId, onStatusChange, onDelete }: TaskCardProps) {
+  const location = useLocation();
+
   function handleStatusChange(value: string) {
     const option = STATUS_OPTIONS.find((o) => o.value === value);
     if (option) onStatusChange(task.id, option.value);
@@ -52,13 +56,21 @@ export function TaskCard({ task, onStatusChange, onDelete }: TaskCardProps) {
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          onClick={handleDelete}
-          className="text-sm text-red-600 hover:underline"
-        >
-          Supprimer
-        </button>
+        <div className="flex items-center gap-3">
+          <Link
+            to={`/projects/${projectId}/tasks/${task.id}${location.search}`}
+            className="text-sm text-blue-700 hover:underline"
+          >
+            Détails
+          </Link>
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="text-sm text-red-600 hover:underline"
+          >
+            Supprimer
+          </button>
+        </div>
       </div>
     </article>
   );

@@ -8,6 +8,10 @@ export function getTasks(projectId: number, signal?: AbortSignal): Promise<Task[
   );
 }
 
+export function getTask(id: number, signal?: AbortSignal): Promise<Task> {
+  return http<Task>(`/tasks/${id}`, { signal });
+}
+
 export function createTask(task: Omit<Task, 'id'>): Promise<Task> {
   return http<Task>('/tasks', { method: 'POST', body: task });
 }
