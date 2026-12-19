@@ -1,3 +1,5 @@
+import { getAccessToken, UNAUTHORIZED_EVENT } from '../app/authStorage';
+
 export class HttpError extends Error {
   status: number;
 
@@ -8,29 +10,35 @@ export class HttpError extends Error {
   }
 }
 
-const BASE_URL = import.meta.env.VITE_API_URL;
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  skipAuth?: boolean;
 }
 
 export async function http<T>(
   path: string,
-  { method = 'GET', body, signal }: RequestOptions = {},
+  { method = 'GET', body, signal, skipAuth = false }: RequestOptions = {},
 ): Promise<T> {
   const hasBody = body !== undefined;
+  const headers: Record<string, string> = {};
+  if (hasBody) headers['Content-Type'] = 'application/json';
+  const token = skipAuth ? null : getAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const response = await fetch(`${BASE_URL}${path}`, {
     method,
-    headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: hasBody ? JSON.stringify(body) : undefined,
     signal,
   });
 
-  if (!res.ok) {
-    throw new HttpError(res.status, `Erreur HTTP ${res.status}`);
+  if (response.status === 401 && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
   }
-  return res.json() as Promise<T>;
+  if (!response.ok) throw new HttpError(response.status, `Erreur HTTP ${response.status}`);
+  return response.json() as Promise<T>;
 }

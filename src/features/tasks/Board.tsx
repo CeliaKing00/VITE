@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import type { Priority } from '../../api/types';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useTasks } from '../../hooks/useTasks';
@@ -10,9 +11,16 @@ import { STATUS_OPTIONS } from './taskUtils';
 
 interface BoardProps {
   projectId: number;
+  canDelete: boolean;
 }
 
-export function Board({ projectId }: BoardProps) {
+const PRIORITY_ORDER: Record<Priority, number> = {
+  HIGH: 0,
+  MEDIUM: 1,
+  LOW: 2,
+};
+
+export function Board({ projectId, canDelete }: BoardProps) {
   const { tasks, loading, error, actionError, reload, addTask, changeStatus, removeTask } =
     useTasks(projectId);
 
@@ -24,10 +32,15 @@ export function Board({ projectId }: BoardProps) {
 
   // Dérivés : pas d'état supplémentaire
   const normalizedQuery = debouncedQuery.trim().toLowerCase();
-  const visibleTasks = tasks.filter((task) =>
-    task.title.toLowerCase().includes(normalizedQuery) &&
-    (selectedStatus === '' || task.status === selectedStatus),
-  );
+  const visibleTasks = tasks
+    .filter((task) =>
+      task.title.toLowerCase().includes(normalizedQuery) &&
+      (selectedStatus === '' || task.status === selectedStatus),
+    )
+    .sort((first, second) =>
+      PRIORITY_ORDER[first.priority] - PRIORITY_ORDER[second.priority] ||
+      second.createdAt.localeCompare(first.createdAt),
+    );
   const todoCount = tasks.filter((t) => t.status === 'TODO').length;
 
   useDocumentTitle(`TaskFlow · ${todoCount} à faire`);
@@ -116,6 +129,7 @@ export function Board({ projectId }: BoardProps) {
                         <TaskCard
                           task={task}
                           projectId={projectId}
+                          canDelete={canDelete}
                           onStatusChange={changeStatus}
                           onDelete={removeTask}
                         />
@@ -131,3 +145,5 @@ export function Board({ projectId }: BoardProps) {
     </>
   );
 }
+
+

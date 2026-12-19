@@ -45,3 +45,21 @@ export interface TaskComment {
   createdAt: string;
   user: CommentAuthor;
 }
+
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface AuthSession {
+  accessToken: string;
+  user: AuthUser;
+}
+
+export interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+

@@ -6,11 +6,12 @@ import { STATUS_OPTIONS, isOverdue } from './taskUtils';
 interface TaskCardProps {
   task: Task;
   projectId: number;
+  canDelete: boolean;
   onStatusChange: (id: number, status: TaskStatus) => void;
   onDelete: (id: number) => void;
 }
 
-export function TaskCard({ task, projectId, onStatusChange, onDelete }: TaskCardProps) {
+export function TaskCard({ task, projectId, canDelete, onStatusChange, onDelete }: TaskCardProps) {
   const location = useLocation();
 
   function handleStatusChange(value: string) {
@@ -19,16 +20,13 @@ export function TaskCard({ task, projectId, onStatusChange, onDelete }: TaskCard
   }
 
   function handleDelete() {
-    if (window.confirm(`Supprimer la tâche « ${task.title} » ?`)) {
-      onDelete(task.id);
-    }
+    if (window.confirm(`Supprimer la tâche « ${task.title} » ?`)) onDelete(task.id);
   }
 
   return (
     <article className="rounded-lg bg-white p-3 shadow">
       <h3 className="font-semibold">{task.title}</h3>
       <p className="mt-1 text-sm text-gray-600">{task.description}</p>
-
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <PriorityBadge priority={task.priority} />
         {task.dueDate !== null && (
@@ -42,18 +40,15 @@ export function TaskCard({ task, projectId, onStatusChange, onDelete }: TaskCard
           </span>
         )}
       </div>
-
       <div className="mt-3 flex items-center justify-between gap-2">
         <select
           value={task.status}
-          onChange={(e) => handleStatusChange(e.target.value)}
+          onChange={(event) => handleStatusChange(event.target.value)}
           className="rounded border px-1 py-0.5 text-sm"
           aria-label={`Statut de ${task.title}`}
         >
-          {STATUS_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
+          {STATUS_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
           ))}
         </select>
         <div className="flex items-center gap-3">
@@ -63,13 +58,15 @@ export function TaskCard({ task, projectId, onStatusChange, onDelete }: TaskCard
           >
             Détails
           </Link>
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="text-sm text-red-600 hover:underline"
-          >
-            Supprimer
-          </button>
+          {canDelete && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="text-sm text-red-600 hover:underline"
+            >
+              Supprimer
+            </button>
+          )}
         </div>
       </div>
     </article>

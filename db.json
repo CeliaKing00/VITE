@@ -2,18 +2,9 @@
   "users": [
     {
       "id": 1,
-      "name": "Awa Ndiaye",
-      "email": "awa@taskflow.test"
-    },
-    {
-      "id": 2,
-      "name": "Moussa Diop",
-      "email": "moussa@taskflow.test"
-    },
-    {
-      "id": 3,
-      "name": "Fatou Sall",
-      "email": "fatou@taskflow.test"
+      "name": "Celia K",
+      "email": "celia@taskflow.com",
+      "password": "$2a$10$xncip/oIPQzOPz6XdgrGcueB1mz8F2bB.1lPeuxD9V8e/KD0VIVfi"
     }
   ],
   "projects": [
@@ -90,7 +81,7 @@
       "projectId": 1,
       "title": "Composant TaskCard",
       "description": "Carte avec titre, description et priorité",
-      "status": "DOING",
+      "status": "DONE",
       "priority": "HIGH",
       "assigneeId": 1,
       "dueDate": "2026-11-15",
@@ -101,7 +92,7 @@
       "projectId": 1,
       "title": "Composant Column",
       "description": "Colonne réutilisable avec children",
-      "status": "DOING",
+      "status": "DONE",
       "priority": "MEDIUM",
       "assigneeId": 3,
       "dueDate": "2026-12-05",

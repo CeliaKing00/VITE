@@ -7,7 +7,7 @@
     "dev": "vite",
     "api": "json-server --watch db.json --port 3001",
     "api:auth": "json-server-auth db.json --watch --port 3001 -r routes.json",
-    "dev:all": "concurrently \"npm:dev\" \"npm:api\"",
+    "dev:all": "concurrently \"npm:dev\" \"npm:api:auth\"",
     "build": "tsc -b && vite build",
     "test": "vitest",
     "test:run": "vitest run"

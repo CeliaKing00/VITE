@@ -1,1 +1,12 @@
-@import "tailwindcss"
+@import "tailwindcss";
+
+html.dark body { background-color: #0f172a; color: #f1f5f9; }
+html.dark .bg-gray-50 { background-color: #0f172a; }
+html.dark .bg-gray-100, html.dark .bg-white { background-color: #1e293b; }
+html.dark .text-slate-900 { color: #f1f5f9; }
+html.dark .text-gray-700, html.dark .text-gray-600 { color: #cbd5e1; }
+html.dark input, html.dark select, html.dark textarea {
+  border-color: #475569;
+  background-color: #1e293b;
+  color: #f8fafc;
+}
